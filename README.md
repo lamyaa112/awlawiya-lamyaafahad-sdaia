@@ -16,8 +16,18 @@ Awlawiya is a FastAPI service that suggests a priority (`"normal"` or `"high"`) 
 - **Valid request (`POST /v1/predict`):**
   ```json
   {"hours_open": 2, "followups": 0, "service_interrupted": false}
-Response (200):
+  ```
+- **Response (`200`):**
+  ```json
+  {"priority": "normal", "score": 0.004084, "model_version": "synthetic-lr-v1"}
+  ```
+- **Invalid request (`POST /v1/predict`):** `followups: 0.5` -> `422` (follow-up count must be an integer).
 
-JSON
-{"priority": "normal", "score": 0.004084, "model_version": "synthetic-lr-v1"}
-Invalid request (POST /v1/predict): followups: 0.5 -> 422 (follow-up count must be an integer).
+## Containerization and Readiness (Day 2)
+- **Port mapping (`compose.yaml`):** Maps host port `127.0.0.1:8081` to container port `8000` for the `api` service.
+- **Readiness gate (`smoke.py`):** Uses `--ready-only` against `GET /ready` to verify model availability (`200` when ready, `503` when unavailable) alongside `POST /v1/predict` and `422` validation checks.
+- **Tests & Stage:** Passed `pytest` checks (including missing/corrupt model behavior) and updated the workflow stage to `STAGE = 2`.
+- **Architecture diagram:** Documented the request path and port mapping (`8081` -> `8000`) in `ARCHITECTURE.md`.
+
+
+  
